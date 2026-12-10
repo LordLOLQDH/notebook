@@ -59,18 +59,18 @@ async function tryLogin(vulnerable){
    log('WARN','Backend-Aufruf fehlgeschlagen: '+functionName);
    return;
  }
- const rows=Array.isArray(data)?data:[];
- const ok=rows.length>0;
+ const rows=Array.isArray(data?.rows)?data.rows:[];
+ const ok=data?.authenticated===true;
  const mode=vulnerable?'UNSICHER / dynamischer SQL-String':'SICHER / parametrisierte Werte';
  const preview=vulnerable
-   ? "SELECT username, role FROM cyber_lab.sqli_users WHERE username = '"+u+"' AND password = '"+p+"';"
-   : "SELECT username, role FROM cyber_lab.sqli_users WHERE username = $1 AND password = $2;";
- out.textContent='[BACKEND: POSTGRESQL] '+mode+'\\n\\nSQL-Prinzip:\\n'+preview+'\\n\\nDatenbank-Antwort ('+rows.length+' Treffer):\\n'+JSON.stringify(rows,null,2)+'\\n\\n'+(ok?'[AUTH OK] Die Datenbank hat passende Zeilen zurückgegeben.':'[AUTH DENIED] Keine passende Zeile gefunden.')+'\\n\\n'+(vulnerable?'Die Eingabe wurde in den SQL-Text eingebaut. Sonderzeichen können die Abfrage verändern.':'Die Eingabe wurde als Parameter übertragen und bleibt ein normaler Wert.');
+   ? "Backend baut SQL durch String-Verkettung aus Username und Passwort."
+   : "Backend nutzt feste SQL-Struktur mit gebundenen Parametern.";
+ out.textContent='[ECHTE BACKEND-ANTWORT: POSTGRESQL] '+mode+'\\n\\n'+preview+'\\n\\nTreffer: '+rows.length+'\\n'+JSON.stringify(rows,null,2)+'\\n\\n'+(ok?'[LAB-SESSION ERSTELLT] Angemeldet als '+data.lab_username+' ('+data.role+').\\nSession-ID: '+data.lab_session_id+'\\nGültigkeit: 15 Minuten.':'[LOGIN ABGELEHNT] Keine passende Zeile. Es wurde keine Sitzung erstellt.');
  log(vulnerable?'WARN':(ok?'INFO':'WARN'),(vulnerable?'Echte Backend-Injection-Abfrage':'Sichere Backend-Abfrage')+': '+u);
- if(window.saveCyberEvent) await window.saveCyberEvent(vulnerable?'injection_demo':(ok?'login_success':'login_failure'),u,{vulnerable,backend:true,result_count:rows.length});
+ if(window.saveCyberEvent) await window.saveCyberEvent(vulnerable?'injection_demo':(ok?'login_success':'login_failure'),u,{vulnerable,backend:true,result_count:rows.length,lab_session_id:data?.lab_session_id||null});
  if(vulnerable&&rows.length>1){
-   out.textContent+='\\n\\n[INJECTION ERFOLGREICH] Mehrere Labor-Konten wurden durch die manipulierte WHERE-Bedingung zurückgegeben.';
-   if(window.saveCyberEvent) await window.saveCyberEvent('security_alert','cyber_lab.sqli_users',{reason:'SQL injection returned multiple sandbox rows'});
+   out.textContent+='\\n\\n[INJECTION ERFOLGREICH] Die manipulierte WHERE-Bedingung hat mehrere Laborkonten gefunden. Das Backend hat tatsächlich eine Lab-Sitzung für '+data.lab_username+' angelegt.';
+   if(window.saveCyberEvent) await window.saveCyberEvent('security_alert','cyber_lab.sqli_users',{reason:'SQL injection returned multiple sandbox rows',lab_session_id:data.lab_session_id});
  }
 }
 async function renderLogs(){if(window.loadCyberEvents){const remote=await window.loadCyberEvents();if(remote){document.getElementById('logsOutput').textContent=remote.length?remote.map(x=>'['+new Date(x.created_at).toLocaleString('de-DE')+'] ['+x.event_type.toUpperCase()+'] '+x.target_label+' '+JSON.stringify(x.details)).join('\\n'):'Noch keine gespeicherten Ereignisse.';return}}document.getElementById('logsOutput').textContent=logs.length?logs.map(x=>'['+x.time+'] ['+x.type+'] '+x.msg).join('\\n'):'Noch keine Ereignisse.'}
