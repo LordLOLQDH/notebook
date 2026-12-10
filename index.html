@@ -21,9 +21,10 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <body>
 <header><div class="brand">CYBER<span>LAB</span> <span style="color:#91a4bd;font-size:11px">/ 001</span></div><nav><button onclick="showTab('overview')">Übersicht</button><button onclick="showTab('login')">Login-Labor</button><button onclick="showTab('database')">Datenbank</button><button onclick="showTab('logs')">Logs</button></nav></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">INTERAKTIVES SECURITY PLAYGROUND</div><h1>Break it.<br><span style="color:var(--cyan)">Understand it.</span><br>Secure it.</h1><p>Ein kleines Web-Labor zum Ausprobieren: SQL-Injection verstehen, unsichere und sichere Login-Logik vergleichen und verdächtige Anmeldeversuche erkennen.</p><div class="status"><i class="dot"></i> Lokaler Browser-Simulator aktiv</div></section>
+<section class="hero"><div class="eyebrow">INTERAKTIVES SECURITY PLAYGROUND</div><h1>Break it.<br><span style="color:var(--cyan)">Understand it.</span><br>Secure it.</h1><p>Ein kleines Web-Labor zum Ausprobieren: SQL-Injection verstehen, unsichere und sichere Login-Logik vergleichen und verdächtige Anmeldeversuche erkennen.</p><div class="status"><i class="dot"></i> Supabase-Backend verbunden · Demo-Lab im Browser</div></section>
 <section id="overview" class="panel active"><div class="grid">
-<div class="card span8"><h2>Dein Labor ist bereit</h2><p class="muted">Hier läuft eine bewusst vereinfachte Simulation direkt in deinem Browser. Es werden keine echten Konten angelegt und keine Daten an einen Server gesendet.</p><div class="actions"><button class="primary" onclick="showTab('login')">Labor öffnen →</button><button onclick="resetLab()">Simulation zurücksetzen</button></div></div>
+<div class="card span12" id="authCard"><h2>Supabase-Konto</h2><p class="muted">Melde dich an oder erstelle ein Konto. Deine Labor-Ereignisse werden danach dauerhaft in KDS-AI gespeichert.</p><div class="grid"><div class="span4"><div class="field"><label for="authEmail">E-Mail</label><input id="authEmail" type="email" placeholder="du@beispiel.de" autocomplete="email"></div></div><div class="span4"><div class="field"><label for="authPassword">Passwort</label><input id="authPassword" type="password" placeholder="Mindestens 8 Zeichen" autocomplete="current-password"></div></div><div class="span4"><div class="field"><label for="displayName">Anzeigename (bei Registrierung)</label><input id="displayName" placeholder="Operator"></div></div></div><div class="actions"><button class="primary" onclick="authSignIn()">Anmelden</button><button onclick="authSignUp()">Konto erstellen</button><button onclick="authSignOut()">Abmelden</button></div><p id="authStatus" class="muted">Nicht angemeldet · Supabase-Verbindung wird geprüft …</p></div>
+<div class="card span8"><h2>Dein Labor ist bereit</h2><p class="muted">Die Demo-Login-Logik läuft lokal. Deine Authentifizierung und Security-Logs werden über Supabase (KDS-AI) gespeichert.</p><div class="actions"><button class="primary" onclick="showTab('login')">Labor öffnen →</button><button onclick="resetLab()">Simulation zurücksetzen</button></div></div>
 <div class="card span4"><div class="metric" id="attemptCount">0<small>Login-Versuche in dieser Sitzung</small></div><div style="height:14px"></div><div class="metric" id="alertCount">0<small>Erkannte Auffälligkeiten</small></div></div>
 <div class="card span12"><h2>Was du hier testen kannst</h2><div class="grid"><div class="card span4"><b>01 / Injection</b><p class="muted">Sieh, wie ungeprüfte Eingaben eine SQL-Abfrage manipulieren können.</p></div><div class="card span4"><b>02 / Schutz</b><p class="muted">Vergleiche String-Zusammenbau mit parametrisierter Abfrage.</p></div><div class="card span4"><b>03 / Detection</b><p class="muted">Erzeuge Fehlversuche und beobachte die Sicherheitsprotokolle.</p></div></div></div>
 </div></section>
@@ -33,7 +34,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 <div class="notice">Nur Lernsimulation: Die „unsichere“ Variante bildet das Prinzip nach. Es wird keine echte Datenbank angegriffen.</div></div>
 <div class="card span4"><h2>Demo-Konten</h2><table><tr><th>User</th><th>Passwort</th></tr><tr><td>alex</td><td>Code123!</td></tr><tr><td>sam</td><td>BlueTeam7</td></tr><tr><td>admin</td><td>AdminDemo9</td></tr></table><p class="muted">Diese Testdaten sind öffentlich und dürfen niemals echte Passwörter sein.</p></div></div></section>
 <section id="database" class="panel"><div class="grid"><div class="card span12"><h2>In-Memory Datenbank</h2><p class="muted">Beispieldaten, die fest in dieser Demo hinterlegt sind.</p><table><thead><tr><th>ID</th><th>Benutzer</th><th>Rolle</th><th>Status</th></tr></thead><tbody><tr><td>001</td><td>alex</td><td>user</td><td><span style="color:var(--green)">aktiv</span></td></tr><tr><td>002</td><td>sam</td><td>analyst</td><td><span style="color:var(--green)">aktiv</span></td></tr><tr><td>003</td><td>admin</td><td>admin</td><td><span style="color:var(--green)">aktiv</span></td></tr></tbody></table><div class="notice">Diese Tabelle ist statisch und dient nur zur Veranschaulichung. Es gibt hier kein Backend und keine dauerhafte Speicherung.</div></div></div></section>
-<section id="logs" class="panel"><div class="grid"><div class="card span12"><h2>Security Event Log</h2><p class="muted">Ereignisse dieser Browser-Sitzung.</p><div class="actions"><button onclick="renderLogs()">Aktualisieren</button><button onclick="resetLab()">Logs löschen</button></div><div id="logsOutput" class="terminal">Noch keine Ereignisse.</div></div></div></section>
+<section id="logs" class="panel"><div class="grid"><div class="card span12"><h2>Security Event Log</h2><p class="muted">Gespeicherte Ereignisse deines angemeldeten Kontos in Supabase.</p><div class="actions"><button onclick="renderLogs()">Aktualisieren</button><button onclick="resetLab()">Logs löschen</button></div><div id="logsOutput" class="terminal">Noch keine Ereignisse.</div></div></div></section>
 </main><footer>CYBER LAB // 001 · Lernumgebung · Keine echten Systeme oder Konten</footer>
 <script>
 const users={alex:{password:'Code123!',role:'user'},sam:{password:'BlueTeam7',role:'analyst'},admin:{password:'AdminDemo9',role:'admin'}};
@@ -44,10 +45,52 @@ function updateStats(){document.getElementById('attemptCount').innerHTML=attempt
 function tryLogin(vulnerable){const u=document.getElementById('username').value;const p=document.getElementById('password').value;attempts++;let ok=false,reason='';
 if(vulnerable){const injection=/('|--|;|\bor\b)/i.test(u);ok=!!users[u]&&users[u].password===p;if(injection){ok=true;reason='Injection-Muster erkannt: Die simulierte unsichere Abfrage wurde manipuliert.'}else reason='Unsichere String-Abfrage simuliert.'}
 else{ok=Object.prototype.hasOwnProperty.call(users,u)&&users[u].password===p;reason='Parametrisierte Abfrage: Eingabe wird als Wert behandelt, nicht als SQL-Code.'}
-const out=document.getElementById('loginOutput');if(ok){out.innerHTML='<span class="good">[AUTH OK]</span> Anmeldung in der Simulation erfolgreich.\n'+reason;log(vulnerable?'WARN':'INFO',(vulnerable?'Unsicherer':'Sicherer')+' Login erfolgreich: '+(users[u]?u:'Injection-Test'));}else{out.innerHTML='<span class="bad">[AUTH DENIED]</span> Anmeldung abgelehnt.\n'+reason;log('WARN','Fehlgeschlagener Login für: '+u)}
-if(attempts>=3&&logs.filter(x=>x.msg.includes('Fehlgeschlagener')).length>=3){log('ALERT','Mehrere fehlgeschlagene Logins erkannt.');out.innerHTML+='\n<span class="warn">[DETECTION] Mehrere Fehlversuche erkannt.</span>'}
+const out=document.getElementById('loginOutput');if(ok){out.innerHTML='<span class="good">[AUTH OK]</span> Anmeldung in der Simulation erfolgreich.\n'+reason;log(vulnerable?'WARN':'INFO',(vulnerable?'Unsicherer':'Sicherer')+' Login erfolgreich: '+(users[u]?u:'Injection-Test'));if(window.saveCyberEvent)window.saveCyberEvent(vulnerable?'injection_demo':'login_success',u,{vulnerable});}else{out.innerHTML='<span class="bad">[AUTH DENIED]</span> Anmeldung abgelehnt.\n'+reason;log('WARN','Fehlgeschlagener Login für: '+u);if(window.saveCyberEvent)window.saveCyberEvent('login_failure',u,{vulnerable})}
+if(attempts>=3&&logs.filter(x=>x.msg.includes('Fehlgeschlagener')).length>=3){log('ALERT','Mehrere fehlgeschlagene Logins erkannt.');if(window.saveCyberEvent)window.saveCyberEvent('security_alert','local-lab',{reason:'3+ Fehlversuche'});out.innerHTML+='\n<span class="warn">[DETECTION] Mehrere Fehlversuche erkannt.</span>'}
 updateStats()}
 function renderLogs(){document.getElementById('logsOutput').textContent=logs.length?logs.map(x=>'['+x.time+'] ['+x.type+'] '+x.msg).join('\n'):'Noch keine Ereignisse.'}
 function resetLab(){attempts=0;alerts=0;logs=[];updateStats();renderLogs();document.getElementById('loginOutput').textContent='Warte auf Eingabe…'}
 updateStats();
-</script></body></html>
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase = createClient('https://eopvkwhcgznvubesaszv.supabase.co','sb_publishable_d3hVgDqwTuB63BtfumPwoQ_ngy2ig_c');
+window.cyberSupabase = supabase;
+const status = document.getElementById('authStatus');
+async function refreshAuth(){
+ const {data:{user}}=await supabase.auth.getUser();
+ if(user){status.textContent='Angemeldet als '+user.email+' · Datenbank: KDS-AI'; await ensureProfile(user); await renderLogs();}
+ else status.textContent='Nicht angemeldet · Bitte anmelden oder Konto erstellen.';
+}
+async function ensureProfile(user){
+ const display=(document.getElementById('displayName')?.value||'Operator').trim().slice(0,40)||'Operator';
+ await supabase.from('cyber_lab_profiles').upsert({user_id:user.id,display_name:display},{onConflict:'user_id',ignoreDuplicates:true});
+}
+window.authSignUp=async()=>{
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||password.length<8){status.textContent='Bitte E-Mail und mindestens 8 Zeichen Passwort eingeben.';return}
+ const {data,error}=await supabase.auth.signUp({email,password});
+ status.textContent=error?error.message:(data.session?'Konto erstellt und angemeldet.':'Konto erstellt. Prüfe ggf. deine E-Mails zur Bestätigung.');
+ if(data.user)await ensureProfile(data.user); await refreshAuth();
+};
+window.authSignIn=async()=>{
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ const {error}=await supabase.auth.signInWithPassword({email,password});
+ status.textContent=error?error.message:'Anmeldung erfolgreich.'; await refreshAuth();
+};
+window.authSignOut=async()=>{const {error}=await supabase.auth.signOut();status.textContent=error?error.message:'Abgemeldet.';await refreshAuth()};
+window.saveCyberEvent=async(type,label,details={})=>{
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return;
+ const {error}=await supabase.from('cyber_lab_events').insert({user_id:user.id,event_type:type,target_label:String(label||'local-lab').slice(0,80),details});
+ if(error)status.textContent='Log konnte nicht gespeichert werden: '+error.message;
+};
+window.loadCyberEvents=async()=>{
+ const {data:{user}}=await supabase.auth.getUser();if(!user)return null;
+ const {data,error}=await supabase.from('cyber_lab_events').select('event_type,target_label,details,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+ if(error){status.textContent='Logs konnten nicht geladen werden: '+error.message;return null}return data;
+};
+supabase.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0));
+refreshAuth();
+</script>
+</body></html>
