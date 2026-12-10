@@ -77,13 +77,13 @@ async function tryLogin(vulnerable){
 async function loadLabDatabase(){
  const out=document.getElementById('databaseOutput'); if(!window.cyberSupabase){out.textContent='Backend noch nicht geladen.';return}
  const {data:{session}}=await window.cyberSupabase.auth.getSession();if(!session){out.textContent='Bitte zuerst anmelden.';return}
- const {data,error}=await window.cyberSupabase.from('sqli_users').select('id,username,role,note').order('id');
+ const {data,error}=await window.cyberSupabase.rpc('cyber_lab_list_users');
  if(error){out.textContent='Datenbankfehler: '+error.message;return}
  out.textContent='[LIVE AUS POSTGRESQL] '+data.length+' Laborkonten\\n\\n'+JSON.stringify(data,null,2);
 }
 async function loadLabSessions(){
  const out=document.getElementById('sessionsOutput');if(!window.cyberSupabase){out.textContent='Backend noch nicht geladen.';return}
- const {data,error}=await window.cyberSupabase.from('sqli_sessions').select('id,lab_username,lab_role,created_at,expires_at').order('created_at',{ascending:false}).limit(20);
+ const {data,error}=await window.cyberSupabase.rpc('cyber_lab_list_sessions');
  if(error){out.textContent='Sitzungen konnten nicht geladen werden: '+error.message;return}
  out.textContent=data.length?data.map(s=>'['+(new Date(s.created_at)).toLocaleString('de-DE')+'] '+s.lab_username+' / '+s.lab_role+'\\nID: '+s.id+'\\nStatus: '+(new Date(s.expires_at)>new Date()?'aktiv':'abgelaufen')).join('\\n\\n'):'Noch keine Lab-Sitzungen.';
 }
